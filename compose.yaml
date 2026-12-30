@@ -1,0 +1,38 @@
+name: anchorQA
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    container_name: postgres-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: anchor_qa
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.2
+    container_name: redis-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./certs:/certs
+      - redis-data:/data
+    command: >
+      redis-server
+      --tls-port 6379
+      --port 0
+      --tls-cert-file /certs/redis_server.crt
+      --tls-key-file /certs/redis_server_private.key
+      --tls-ca-cert-file /certs/redis_ca.pem
+      --requirepass password_here
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis-data:
+    driver: local

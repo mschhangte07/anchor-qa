@@ -1,0 +1,53 @@
+# ==================================================================
+# AnchorQA Application Configuration
+# ==================================================================
+
+[app]
+# ------------------------------------------------------------------
+# Application Identity
+# ------------------------------------------------------------------
+# User-facing application name used in the UI, emails, and logs.
+app_name = "AnchorQA"
+
+[security.verification]
+# ------------------------------------------------------------------
+# Email Verification Code TTL
+# ------------------------------------------------------------------
+# Defines how long (in minutes) a generated 6-digit verification
+# code remains valid in the Redis cache.
+code_ttl_minutes = 10
+
+# ------------------------------------------------------------------
+# Email Verification Code Lockouts
+# ------------------------------------------------------------------
+# The maximum number of new verification emails a single user can
+# request in a 24-hour period.
+daily_request_limit = 5
+
+# ------------------------------------------------------------------
+# Password Reset Code TTL
+# ------------------------------------------------------------------
+# Defines how long (in minutes) a generated password
+# code remains valid in the Redis cache.
+password_reset_code_ttl_minutes = 15
+
+# ------------------------------------------------------------------
+# Password Reset Code Lockouts
+# ------------------------------------------------------------------
+# The maximum number of new verification emails a single user can
+# request in a 24-hour period.
+password_reset_daily_request_limit = 3
+
+[mail]
+# ------------------------------------------------------------------
+# Primary Mail Provider
+# ------------------------------------------------------------------
+# The infrastructure used to route outbound transactional emails.
+# Valid options:
+#  - "sendgrid" : Uses the SendGrid API (Requires SENDGRID_API_KEY in .env)
+#  - "smtp"     : Uses standard SMTP (Requires SMTP_* variables in .env)
+# - "console"   : Prints emails to stdout (For local development only)
+mail_provider = "sendgrid"
+
+# The default "From" address used if a specific service does not override it.
+default_sender = "mschhangte07@gmail.com"
