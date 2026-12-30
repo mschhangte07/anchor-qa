@@ -46,3 +46,8 @@ ignore_errors = true
 [[tool.mypy.overrides]]
 module = "pgvector.*"
 ignore_errors = true
+
+# Pytest config
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["."]
