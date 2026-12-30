@@ -18,6 +18,7 @@ def create_verification_code(cache: redis.Redis, email: EmailStr) -> str | None 
 
     count_key = f"verification:count:{email}"
     code_key = f"verification:code:{email}"
+    attempt_key = f"verification:attempts:{email}"
 
     try:
         current_count = cache.incr(count_key)
@@ -32,6 +33,7 @@ def create_verification_code(cache: redis.Redis, email: EmailStr) -> str | None 
         verification_code = code_generator()
         code_ttl_seconds = app_config.security.verification.code_ttl_minutes * 60
 
+        cache.delete(attempt_key)
         cache.setex(code_key, code_ttl_seconds, verification_code)
 
         return verification_code
@@ -83,6 +85,7 @@ def create_password_reset_code(cache: redis.Redis, email: EmailStr) -> str | Non
 
     count_key = f"password_reset:count:{email}"
     code_key = f"password_reset:code:{email}"
+    attempt_key = f"password_reset:attempts:{email}"
 
     try:
         current_count = cache.incr(count_key)
@@ -97,6 +100,7 @@ def create_password_reset_code(cache: redis.Redis, email: EmailStr) -> str | Non
         reset_code = secrets.token_urlsafe(32)
         code_ttl_seconds = app_config.security.verification.password_reset_code_ttl_minutes * 60
 
+        cache.delete(attempt_key)
         cache.setex(code_key, code_ttl_seconds, reset_code)
 
         return reset_code
