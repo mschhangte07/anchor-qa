@@ -49,5 +49,5 @@ ignore_errors = true
 
 # Pytest config
 [tool.pytest.ini_options]
-testpaths = ["test"]
+testpaths = ["tests"]
 pythonpath = ["."]
