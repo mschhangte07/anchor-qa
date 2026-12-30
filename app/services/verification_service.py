@@ -69,7 +69,6 @@ def validate_verification_code(cache: redis.Redis, email: EmailStr, verification
         cache.delete(code_key, attempt_key)
         return True
 
-        return True
     except redis.RedisError as e:
         logger.exception(f"Redis infrastructure failed to retrieve verification code for {email}")
         raise ThirdPartyServiceError(service_name="Redis Cache") from e
@@ -115,15 +114,25 @@ def create_password_reset_code(cache: redis.Redis, email: EmailStr) -> str | Non
 def validate_password_reset_code(cache: redis.Redis, email: str, password_reset_code: str) -> bool:
     """Validate the code for password reset"""
     code_key = f"password_reset:code:{email}"
+    attempt_key = f"password_reset:attempts:{email}"
+
     try:
         code_value = cache.get(code_key)
         if code_value is None:
             return False
 
+        attempt_count = cache.incr(attempt_key)
+        if attempt_count == 1:
+            attempt_count_ttl_seconds = app_config.security.verification.password_reset_code_ttl_minutes * 60
+            cache.expire(attempt_key, attempt_count_ttl_seconds)
+        elif attempt_count > 5:
+            cache.delete(code_key, attempt_key)
+            return False
+
         if not secrets.compare_digest(password_reset_code, str(code_value)):
             return False
 
-        cache.delete(code_key)
+        cache.delete(code_key, attempt_key)
 
         return True
     except redis.RedisError as e:
