@@ -34,7 +34,7 @@ def create_verification_code(cache: redis.Redis, email: EmailStr) -> str | None 
         code_ttl_seconds = app_config.security.verification.code_ttl_minutes * 60
 
         cache.delete(attempt_key)
-        cache.setex(code_key, code_ttl_seconds, verification_code)
+        cache.set(code_key, verification_code, ex=code_ttl_seconds)
 
         return verification_code
     except TooManyRequestsError:
@@ -101,7 +101,7 @@ def create_password_reset_code(cache: redis.Redis, email: EmailStr) -> str | Non
         code_ttl_seconds = app_config.security.verification.password_reset_code_ttl_minutes * 60
 
         cache.delete(attempt_key)
-        cache.setex(code_key, code_ttl_seconds, reset_code)
+        cache.set(code_key, reset_code, ex=code_ttl_seconds)
 
         return reset_code
     except TooManyRequestsError:
