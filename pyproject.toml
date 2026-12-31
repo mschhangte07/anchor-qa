@@ -48,6 +48,6 @@ module = "pgvector.*"
 ignore_errors = true
 
 # Pytest config
-[tool.pytest.ini_options]
+[tool.pytest]
 testpaths = ["tests"]
 pythonpath = ["."]
