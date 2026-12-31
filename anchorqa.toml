@@ -50,4 +50,4 @@ password_reset_daily_request_limit = 3
 mail_provider = "sendgrid"
 
 # The default "From" address used if a specific service does not override it.
-default_sender = "mschhangte07@gmail.com"
+default_sender = "johndoe@example.com"
