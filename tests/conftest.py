@@ -1,4 +1,4 @@
-from collections.abc import Generator
+from collections.abc import Callable, Generator
 
 import fakeredis
 import pytest
@@ -15,6 +15,7 @@ from app.models.enum_type import UserStatus
 from app.models.refresh_token import RefreshToken
 from app.models.user import User
 
+PASSWORD = "A_g00d-password"
 
 @pytest.fixture
 def session_factory() -> Generator[sessionmaker[Session]]:
@@ -54,13 +55,22 @@ def client(
     app.dependency_overrides.clear()
 
 @pytest.fixture
-def active_user(session_factory: sessionmaker[Session]) -> dict[str, str]:
-    credentials = {"email": "user@example.com", "password": "A_g00d-password"}
-    with session_factory() as session:
-        session.add(User(
-            email=credentials["email"],
-            password_hash=password_manager.hash_password(credentials["password"]),
-            status=UserStatus.ACTIVE,
-        ))
-        session.commit()
-    return credentials
+def create_user(session_factory: sessionmaker[Session]) -> Callable[[UserStatus], dict[str, str]]:
+    def _create_user(status: UserStatus) -> dict[str, str]:
+        email = f"{status.value}@example.com"
+        with session_factory() as session:
+            session.add(User(
+                email=email,
+                password_hash=password_manager.hash_password(PASSWORD),
+                status=status
+            ))
+            session.commit()
+        return {"email": email, "password": PASSWORD}
+
+    return _create_user
+
+@pytest.fixture
+def active_user(
+        create_user: Callable[[UserStatus], dict[str, str]],
+) -> dict[str, str]:
+    return create_user(UserStatus.ACTIVE)
