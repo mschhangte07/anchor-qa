@@ -6,7 +6,7 @@ services:
     container_name: postgres-db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: secret
+      POSTGRES_PASSWORD: secret  # Never use this password in production
       POSTGRES_DB: anchor_qa
     ports:
       - "127.0.0.1:5432:5432"  # For local development only
@@ -29,7 +29,7 @@ services:
       --tls-cert-file /certs/redis_server.crt
       --tls-key-file /certs/redis_server_private.key
       --tls-ca-cert-file /certs/redis_ca.pem
-      --requirepass password_here
+      --requirepass password_here  # Never use this password in production
     restart: unless-stopped
 
 volumes:
