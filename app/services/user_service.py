@@ -22,10 +22,15 @@ from app.services.verification_service import (
 
 logger = logging.getLogger(__name__)
 
-def dispatch_verification_email(cache: redis.Redis, email: str) -> None:
+def dispatch_verification_email(cache: redis.Redis, email: str, send_mail_action: bool) -> None:
+    # Run this unconditionally for all emails (registered or not) to keep
+    # responses indistinguishable and prevent account enumeration.
     verification_code = create_verification_code(
         cache=cache, email=email
     )
+
+    if not send_mail_action:
+        return
 
     current_date = datetime.datetime.now()
     html_content = render_email_template(
@@ -42,10 +47,16 @@ def dispatch_verification_email(cache: redis.Redis, email: str) -> None:
         html_body=html_content,
     )
 
-def dispatch_password_reset(cache: redis.Redis, email: str) -> None:
+def dispatch_password_reset(cache: redis.Redis, email: str, send_mail_action: bool) -> None:
+    # Run this unconditionally for all emails (registered or not) to keep
+    # responses indistinguishable and prevent account enumeration.
     reset_code = create_password_reset_code(
         cache=cache, email=email
     )
+
+    # Don't send reset code to the un-registered mail ID
+    if not send_mail_action:
+        return
 
     current_date = datetime.datetime.now()
     html_content = render_email_template(
@@ -70,7 +81,7 @@ def register_new_user (session: Session, cache: redis.Redis, email: str , passwo
     password_hash: str = password_manager.hash_password(password)
     new_user: User = user_repository.create_user(email, password_hash)
 
-    dispatch_verification_email(cache, new_user.email)
+    dispatch_verification_email(cache, new_user.email, send_mail_action=True)
 
     session.commit()
 
@@ -81,13 +92,9 @@ def request_verification_code(session: Session, cache: redis.Redis, email: str) 
 
     user = user_repository.get_user_by_email(email)
 
-    if not user:
-        raise UserNotFoundError(email)
+    send_mail_action = (user is not None and user.status == UserStatus.PENDING)
 
-    if user.status == UserStatus.ACTIVE:
-        return
-
-    dispatch_verification_email(cache, email)
+    dispatch_verification_email(cache, email, send_mail_action)
 
 def verify_and_activate_user(session: Session, cache: redis.Redis, email: str, verification_code: str) -> User:
     is_valid = validate_verification_code(cache=cache, email=email, verification_code=verification_code)
@@ -97,8 +104,8 @@ def verify_and_activate_user(session: Session, cache: redis.Redis, email: str, v
     user_repository = UserRepository(session)
     user = user_repository.get_user_by_email(email)
 
-    if not user:
-        raise UserNotFoundError(email)
+    if not user or user.status != UserStatus.PENDING:
+        raise BadRequestError("Invalid or expired verification code")
 
     user.status = UserStatus.ACTIVE
     user.email_verified_at = datetime.datetime.now(datetime.UTC)
@@ -111,11 +118,9 @@ def request_password_reset(session: Session, cache: redis.Redis, email: str) -> 
     user_repository = UserRepository(session)
     user = user_repository.get_user_by_email(email)
 
-    # SECURITY: Do not throw an error if user's not found.
-    if not user:
-        return
+    send_mail_action = (user is not None)
 
-    dispatch_password_reset(cache, email)
+    dispatch_password_reset(cache, email, send_mail_action)
 
 def execute_password_reset(session: Session, cache: redis.Redis, email: str, password_reset_code: str, new_password: str) -> None:
     is_valid = validate_password_reset_code(cache, email, password_reset_code)

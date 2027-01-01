@@ -64,7 +64,7 @@ def verification_code(
 ):
     request_verification_code(session=db_session, cache=mem_cache, email=verification_data.email)
     return {
-        "message": "Verification code sent to your email address",
+        "message": "If an account exists for this email, we've sent a verification code. Check the spelling and your spam folder",
     }
 
 @router.post(
@@ -80,7 +80,7 @@ def request_password_reset_code(
 ):
     request_password_reset(session=db_session, cache=mem_cache, email=reset_data.email)
     return {
-        "message": "Password reset code sent to your email address",
+        "message": "If an account exists for this email, we've sent a reset code. Check the spelling and your spam folder",
     }
 
 @router.post(
