@@ -9,7 +9,7 @@ services:
       POSTGRES_PASSWORD: secret
       POSTGRES_DB: anchor_qa
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"  # For local development only
     volumes:
       - postgres_data:/var/lib/postgresql
     restart: unless-stopped
@@ -18,7 +18,7 @@ services:
     image: redis:8.2
     container_name: redis-cache
     ports:
-      - "6379:6379"
+      - "127.0.0.1:6379:6379"  # For local development only
     volumes:
       - ./certs:/certs
       - redis-data:/data
