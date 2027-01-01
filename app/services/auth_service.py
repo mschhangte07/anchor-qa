@@ -18,7 +18,6 @@ logger = logging.getLogger(__name__)
 
 def login(session: Session, email: str, password: str) -> LoginResult:
     user_repository = UserRepository(session)
-    refresh_token_repository = RefreshTokenRepository(session)
 
     password_hash = None
 
@@ -47,6 +46,8 @@ def login(session: Session, email: str, password: str) -> LoginResult:
     refresh_token_hash = token_manager.hash_token(refresh_token.token)
 
     session_family_id = uuid.uuid4()
+
+    refresh_token_repository = RefreshTokenRepository(session)
 
     refresh_token_repository.create_refresh_token(user_id=user.id, token_hash=refresh_token_hash, expires_at=refresh_token.expires_at, session_family_id=session_family_id)
 
